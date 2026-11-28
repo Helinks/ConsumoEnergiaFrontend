@@ -1,1 +1,0 @@
-import{t as I}from"./main-ZMGVMYXP.js";import{n as u}from"./chunk-DtGe9zeJ.js";export{I as createGesture};
