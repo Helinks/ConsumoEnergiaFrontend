@@ -133,8 +133,65 @@
 
   <!-- ACCIONES -->
   <div class="actions">
+    <button *ngIf="isLatestRecibo" class="edit-button" (click)="openEditModal()">
+      Editar valores
+    </button>
     <a routerLink="/historial" class="back-button">
       Volver atrás
     </a>
+  </div>
+</div>
+
+<!-- MODAL EDITAR CONSUMO (SOLO ÚLTIMO RECIBO) -->
+<div class="modal-backdrop" *ngIf="showEditModal">
+  <div class="custom-modal">
+    <div class="modal-header">
+      <h2>Editar Consumo</h2>
+      <button class="close-btn" (click)="closeEditModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <p class="modal-subtitle">Valores generales</p>
+      <div class="inputs-grid-modal">
+        <div class="input-card">
+          <label>KW consumidos</label>
+          <input type="number" class="custom-input" [(ngModel)]="editKwConsumidos" />
+        </div>
+        <div class="input-card">
+          <label>Precio consumo</label>
+          <input type="number" class="custom-input" [(ngModel)]="editPrecioEnergiaConsumida" />
+        </div>
+        <div class="input-card">
+          <label>Precio aseo</label>
+          <input type="number" class="custom-input" [(ngModel)]="editPrecioAseo" />
+        </div>
+      </div>
+
+      <p class="modal-subtitle" style="margin-top: 30px;">Lecturas actuales</p>
+      <div class="apartments-modal-grid">
+        <ng-container *ngFor="let c of consumos">
+          <div class="apartment-card-modal" *ngIf="c.idRol === 2">
+            <h3>{{ c.apartamento_descripcion }}</h3>
+            <p *ngIf="c.responsable_nombre" class="tenant-modal-name">
+              Inquilino: <strong>{{ c.responsable_nombre }}</strong>
+            </p>
+            <p class="reading-hint">Lectura actual del medidor</p>
+            <input
+              type="number"
+              class="custom-input"
+              placeholder="Lectura actual"
+              [(ngModel)]="editLecturas[c.Apartamento_idApartamento]"
+            />
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary-button" (click)="closeEditModal()" [disabled]="saving">Cancelar</button>
+      <button class="primary-button" (click)="saveEditConsumo()" [disabled]="saving">
+        {{ saving ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </div>
   </div>
 </div>

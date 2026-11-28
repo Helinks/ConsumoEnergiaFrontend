@@ -102,6 +102,11 @@
         <h3>${{ recibo?.precioEnergiaConsumida | formatNumber }}</h3>
       </div>
 
+      <div class="summary-card">
+        <p>KW consumidos</p>
+        <h3>{{ recibo?.kwConsumidos | formatNumber }}</h3>
+      </div>
+
       <div class="summary-card highlight-card">
         <p>Total general</p>
         <h3>${{ recibo?.precioTotal | formatNumber }}</h3>

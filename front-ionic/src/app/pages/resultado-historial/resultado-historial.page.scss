@@ -202,6 +202,30 @@
 
 .actions {
   margin-top: 50px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.edit-button {
+  background: transparent;
+  border: 1px solid rgba(255, 77, 103, 0.5);
+  color: #ff4d67;
+  padding: 16px 36px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all .3s ease;
+  font-family: inherit;
+
+  &:hover {
+    background: rgba(255, 77, 103, 0.15);
+    border-color: #ff4d67;
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(255, 77, 103, 0.25);
+  }
 }
 
 .back-button {
@@ -214,11 +238,176 @@
   font-weight: 600;
   font-size: 16px;
   transition: all .3s ease;
+  border: none;
+  cursor: pointer;
 }
 
 .back-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 0 20px rgba(255, 77, 103, 0.35);
+}
+
+.primary-button {
+  background: #ff4d67;
+  color: white;
+  border: none;
+  padding: 16px 36px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all .3s ease;
+  font-family: inherit;
+}
+
+.primary-button:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 25px rgba(255,77,103,.35),
+    0 15px 35px rgba(0,0,0,.3);
+}
+
+.secondary-button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.15);
+  color: white;
+  padding: 16px 36px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all .3s ease;
+  font-family: inherit;
+}
+
+.secondary-button:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.custom-modal {
+  background: #22253f;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 22px;
+  color: white;
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+  padding: 25px 35px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #8b8da7;
+  font-size: 32px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-body {
+  padding: 35px;
+}
+
+.modal-subtitle {
+  color: #8b8da7;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.inputs-grid-modal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.apartments-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.apartment-card-modal {
+  background: #171b34;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.apartment-card-modal h3 {
+  margin: 0 0 5px 0;
+  font-size: 18px;
+}
+
+.tenant-modal-name {
+  margin: 4px 0 8px 0;
+  color: #ff4d67;
+  font-size: 14px;
+}
+
+.tenant-modal-name strong {
+  color: #fff;
+}
+
+.reading-hint {
+  color: #8b8da7;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.custom-input {
+  width: 100%;
+  background: #171b34;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: white;
+  height: 52px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.apartment-card-modal .custom-input {
+  background: #22253f;
+}
+
+.custom-input:focus {
+  outline: none;
+  border-color: #ff4d67;
+}
+
+.modal-footer {
+  padding: 20px 35px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 
 .error-card {

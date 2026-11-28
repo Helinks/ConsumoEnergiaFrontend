@@ -165,46 +165,5 @@ export class GestionarInquilinosPage implements OnInit, ViewWillEnter {
     this.selectedInquilino = inquilino;
     this.showDetails = true;
   }
-
-  async handleDelete(id: number) {
-    if (this.saving) return;
-
-    const aptAsignado = this.apartamentos.find((a) => a.Responsable_idResponsable === id);
-    if (aptAsignado) {
-      await this.uiFeedback.showAlert(
-        'Inquilino asignado',
-        `No puedes eliminar a este inquilino porque está asignado a "${aptAsignado.descripcion}". Primero desvincula el apartamento.`
-      );
-      return;
-    }
-
-    const confirmed = await this.uiFeedback.showConfirm(
-      '¿Eliminar inquilino?',
-      '¿Está seguro que desea eliminar a este inquilino? Esta acción no se puede deshacer.',
-      'Eliminar',
-      'Cancelar'
-    );
-    if (!confirmed) return;
-
-    this.saving = true;
-    this.cdr.markForCheck();
-
-    this.apiService.borrarResponsable(id).subscribe({
-      next: async () => {
-        this.saving = false;
-        this.showDetails = false;
-        this.selectedInquilino = null;
-        this.fetchInquilinos();
-        this.cdr.markForCheck();
-        await this.uiFeedback.showToast('Inquilino eliminado', 'success');
-      },
-      error: async (err) => {
-        this.saving = false;
-        this.cdr.markForCheck();
-        console.error(err);
-        await this.uiFeedback.showAlert('Error', err.error?.error || 'Error al eliminar');
-      }
-    });
-  }
 }
 

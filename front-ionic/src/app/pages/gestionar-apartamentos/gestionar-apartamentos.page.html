@@ -76,7 +76,7 @@
     <div class="modal-body">
       <div class="input-card">
         <label>Nombre / descripción</label>
-        <input type="text" class="custom-input" placeholder="Ej: Apartamento 301" [(ngModel)]="addDescripcion" />
+        <input type="text" class="custom-input" placeholder="Ej: Apartamento 301" [(ngModel)]="addDescripcion" maxlength="45" />
       </div>
 
       <div class="input-card" style="margin-top: 20px;">
@@ -108,7 +108,7 @@
     <div class="modal-body">
       <div class="input-card">
         <label>Descripción / Nombre</label>
-        <input type="text" class="custom-input" [(ngModel)]="editDescripcion" />
+        <input type="text" class="custom-input" [(ngModel)]="editDescripcion" maxlength="45" />
       </div>
 
       <div class="input-card" style="margin-top: 20px;">
