@@ -1,0 +1,30 @@
+<app-header [showBack]="true" backRoute="/historial-consumo"></app-header>
+
+@if (loading) {
+  <div class="loader-container" role="status" aria-label="Cargando recibos"><div class="spinner"></div></div>
+} @else {
+  <main class="page">
+    <section class="hero"><h1>Historial de consumo de {{ esGas ? 'gas' : 'energía' }}</h1></section>
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+      <button class="view-btn" (click)="ionViewWillEnter()">Reintentar</button>
+    } @else {
+      <section class="receipt-history" aria-label="Recibos de consumo">
+        <div class="receipt-columns">
+          <span>Mes</span>
+          <span>Fecha de creación</span>
+          <span>Total</span>
+        </div>
+        @for (recibo of recibos; track recibo.id) {
+          <a class="receipt-row" [routerLink]="esGas ? '/resultado-historial-gas' : '/resultado-historial'" [queryParams]="{ reciboId: recibo.id }">
+            <span class="receipt-month">{{ (recibo.fechaCreacion | date:'MMMM':undefined:'es') || '—' }}</span>
+            <span>{{ (recibo.fechaCreacion | date:'dd/MM/yyyy') || 'Sin fecha' }}</span>
+            <strong>{{ recibo.total | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+          </a>
+        } @empty {
+          <p class="empty">No hay recibos registrados.</p>
+        }
+      </section>
+    }
+  </main>
+}

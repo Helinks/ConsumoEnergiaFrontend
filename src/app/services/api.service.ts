@@ -61,6 +61,24 @@ export interface ConsumosResponse {
   };
 }
 
+export interface ConsumoGas {
+  idConsumoGas?: number;
+  idApartamento: number;
+  apartamento?: string;
+  idResponsable?: number;
+  responsable?: string;
+  cantidadHabitantes: number;
+  precioConsumo: number | string;
+}
+
+export interface ReciboGas {
+  idReciboGas: number;
+  precio: number | string;
+  consumos: ConsumoGas[];
+  fechaCreacion?: string;
+  fechaActualizacion?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -134,5 +152,21 @@ export class ApiService {
     lecturas?: Record<number, number | string>;
   }): Observable<{ message: string; reciboId: number }> {
     return this.http.put<{ message: string; reciboId: number }>(`${this.baseUrl}/recibos/editar-consumo/${id}`, data);
+  }
+
+  crearReciboGas(data: { precio: number; apartamentos: { idApartamento: number; cantidadHabitantes: number }[] }): Observable<ReciboGas> {
+    return this.http.post<ReciboGas>(`${this.baseUrl}/recibos-gas/crear`, data);
+  }
+
+  getRecibosGas(): Observable<Omit<ReciboGas, 'consumos'>[]> {
+    return this.http.get<Omit<ReciboGas, 'consumos'>[]>(`${this.baseUrl}/recibos-gas`);
+  }
+
+  getReciboGas(id: number): Observable<ReciboGas> {
+    return this.http.get<ReciboGas>(`${this.baseUrl}/recibos-gas/${id}`);
+  }
+
+  editarReciboGas(id: number, data: { precio: number; apartamentos: { idApartamento: number; cantidadHabitantes: number }[] }): Observable<ReciboGas> {
+    return this.http.put<ReciboGas>(`${this.baseUrl}/recibos-gas/editar/${id}`, data);
   }
 }

@@ -14,7 +14,17 @@ const routes: Routes = [
   },
   {
     path: 'calcular-consumo',
-    loadChildren: () => import('./pages/calcular-consumo/calcular-consumo.module').then(m => m.CalcularConsumoPageModule)
+    loadComponent: () => import('./pages/calcular-consumo/calcular-consumo.page').then(m => m.CalcularConsumoPage)
+  },
+  {
+    path: 'calcular-consumo-energia',
+    data: { servicio: 'energia' },
+    loadComponent: () => import('./pages/calcular-consumo/formulario-consumo.page').then(m => m.FormularioConsumoPage)
+  },
+  {
+    path: 'calcular-gas',
+    data: { servicio: 'gas' },
+    loadComponent: () => import('./pages/calcular-consumo/formulario-consumo.page').then(m => m.FormularioConsumoPage)
   },
   {
     path: 'resultados',
@@ -31,11 +41,32 @@ const routes: Routes = [
   },
   {
     path: 'historial',
-    loadChildren: () => import('./pages/historial-consumo/historial-consumo.module').then(m => m.HistorialConsumoPageModule)
+    redirectTo: 'historial-consumo',
+    pathMatch: 'full'
+  },
+  {
+    path: 'historial-consumo',
+    loadComponent: () => import('./pages/historial-consumo/historial-consumo.page').then(m => m.HistorialConsumoPage)
+  },
+  {
+    path: 'historial-consumo-energia',
+    data: { servicio: 'energia' },
+    loadComponent: () => import('./pages/historial-consumo/lista-consumos.page').then(m => m.ListaConsumosPage)
+  },
+  {
+    path: 'historial-consumo-gas',
+    data: { servicio: 'gas' },
+    loadComponent: () => import('./pages/historial-consumo/lista-consumos.page').then(m => m.ListaConsumosPage)
+  },
+  {
+    path: 'resultado-historial-gas',
+    data: { servicio: 'gas' },
+    loadComponent: () => import('./pages/resultado-historial/resultado-historial.page').then(m => m.ResultadoHistorialPage)
   },
   {
     path: 'resultado-historial',
-    loadChildren: () => import('./pages/resultado-historial/resultado-historial.module').then(m => m.ResultadoHistorialPageModule)
+    data: { servicio: 'energia' },
+    loadComponent: () => import('./pages/resultado-historial/resultado-historial.page').then(m => m.ResultadoHistorialPage)
   },
   {
     path: '**',

@@ -1,6 +1,8 @@
+import { ResultadoConsumoComponent } from '../../shared/components/resultado-consumo.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ModalEditarConsumoComponent } from '../../shared/components/modal-editar-consumo.component';
+import { CamposEditarEnergiaComponent } from '../../shared/components/campos-editar-energia.component';
 import { IonicModule } from '@ionic/angular/lazy';
 import { RouterModule, Routes } from '@angular/router';
 import { ResultadosPage } from './resultados.page';
@@ -15,8 +17,10 @@ const routes: Routes = [
 
 @NgModule({
   imports: [
+    ResultadoConsumoComponent,
     CommonModule,
-    FormsModule,
+    ModalEditarConsumoComponent,
+    CamposEditarEnergiaComponent,
     IonicModule,
     SharedModule,
     RouterModule.forChild(routes)

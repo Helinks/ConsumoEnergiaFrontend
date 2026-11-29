@@ -1,0 +1,34 @@
+<p class="modal-subtitle">Valores generales</p>
+<div class="inputs-grid-modal">
+  <div class="input-card">
+    <label>KW consumidos</label>
+    <input type="number" class="custom-input" [(ngModel)]="datos().editKwConsumidos" />
+  </div>
+  <div class="input-card">
+    <label>Precio consumo</label>
+    <input type="number" class="custom-input" [(ngModel)]="datos().editPrecioEnergiaConsumida" />
+  </div>
+  <div class="input-card">
+    <label>Precio aseo</label>
+    <input type="number" class="custom-input" [(ngModel)]="datos().editPrecioAseo" />
+  </div>
+</div>
+
+<p class="modal-subtitle" style="margin-top: 30px;">Lecturas actuales</p>
+<div class="apartments-modal-grid">
+  <ng-container *ngFor="let c of consumos()">
+    <div class="apartment-card-modal" *ngIf="c.idRol === 2">
+      <h3>{{ c.apartamento_descripcion }}</h3>
+      <p *ngIf="c.responsable_nombre" class="tenant-modal-name">
+        Inquilino: <strong>{{ c.responsable_nombre }}</strong>
+      </p>
+      <p class="reading-hint">Lectura actual del medidor</p>
+      <input
+        type="number"
+        class="custom-input"
+        placeholder="Lectura actual"
+        [(ngModel)]="datos().editLecturas[c.Apartamento_idApartamento]"
+      />
+    </div>
+  </ng-container>
+</div>

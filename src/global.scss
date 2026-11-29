@@ -41,6 +41,7 @@
 :root {
   --ion-background-color: #171b34;
   --ion-text-color: #ffffff;
+  --consumo-acento-rgb: 117 167 255;
   --font-family: 'Poppins', sans-serif;
 }
 
@@ -84,4 +85,16 @@ body {
 *::-webkit-scrollbar-thumb {
   background: #ff4d67;
   border-radius: 4px;
+}
+
+.consumo-gas {
+  --consumo-acento-rgb: 255 183 77;
+}
+
+:is(.consumo-energia, .consumo-gas, .modal-editar-consumo) * {
+  scrollbar-color: rgb(var(--consumo-acento-rgb)) #171b34;
+}
+
+:is(.consumo-energia, .consumo-gas, .modal-editar-consumo) *::-webkit-scrollbar-thumb {
+  background: rgb(var(--consumo-acento-rgb));
 }

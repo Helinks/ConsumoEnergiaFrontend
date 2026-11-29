@@ -1,51 +1,31 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ViewWillEnter } from '@ionic/angular';
-import { ApiService, Recibo } from '../../services/api.service';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SharedModule } from '../../shared/shared.module';
 
 @Component({
-  selector: 'app-historial-consumo',
-  templateUrl: './historial-consumo.page.html',
-  styleUrls: ['./historial-consumo.page.scss'],
-  standalone: false
+  imports: [RouterLink, SharedModule],
+  styleUrl: '../dashboard/dashboard.page.scss',
+  template: `
+    <app-header [showBack]="true" backRoute="/dashboard"></app-header>
+    <main class="dashboard-page">
+      <section class="hero">
+        <h1 class="title">Historial de consumo</h1>
+      </section>
+      <section class="grid">
+        <a routerLink="/historial-consumo-energia" class="card-link consumo-energia">
+          <div class="card">
+            <div class="icon" aria-hidden="true">⚡</div>
+            <h2>Consumo de energía</h2>
+          </div>
+        </a>
+        <a routerLink="/historial-consumo-gas" class="card-link consumo-gas">
+          <div class="card">
+            <div class="icon" aria-hidden="true">🔥</div>
+            <h2>Consumo de gas</h2>
+          </div>
+        </a>
+      </section>
+    </main>
+  `
 })
-export class HistorialConsumoPage implements OnInit, ViewWillEnter {
-  recibos: Recibo[] = [];
-  loading: boolean = true;
-
-  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
-
-  ngOnInit() {}
-
-  ionViewWillEnter() {
-    this.fetchRecibos();
-  }
-
-  fetchRecibos() {
-    this.loading = true;
-    this.cdr.markForCheck();
-    this.apiService.getRecibos().subscribe({
-      next: (res) => {
-        if (Array.isArray(res.message)) {
-          this.recibos = res.message;
-        }
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Error al cargar historial:', err);
-        this.loading = false;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  formatDate(dateStr?: string): string {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    });
-  }
-}
+export class HistorialConsumoPage {}

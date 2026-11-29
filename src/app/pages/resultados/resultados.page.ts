@@ -1,4 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
+import { mensajeErrorApi } from '../../services/mensaje-error-api';
+import { ModalEditarConsumoComponent } from '../../shared/components/modal-editar-consumo.component';
+import { DatosEdicionEnergia } from '../../shared/components/campos-editar-energia.component';
+import { Component, OnInit, ChangeDetectorRef, HostListener, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ViewWillEnter } from '@ionic/angular';
 import { ApiService, Consumo, Recibo } from '../../services/api.service';
@@ -6,6 +9,7 @@ import { UiFeedbackService } from '../../services/ui-feedback.service';
 import { CanComponentDeactivate } from '../../guards/pending-changes.guard';
 
 @Component({
+  host: { class: 'consumo-energia' },
   selector: 'app-resultados',
   templateUrl: './resultados.page.html',
   styleUrls: ['./resultados.page.scss'],
@@ -20,16 +24,16 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
   error: string = '';
 
   showEditModal: boolean = false;
-  editKwConsumidos: string = '';
-  editPrecioEnergiaConsumida: string = '';
-  editPrecioAseo: string = '';
-  editLecturas: Record<number, string> = {};
+  private editModal = viewChild(ModalEditarConsumoComponent);
+  datosEdicion: DatosEdicionEnergia = {
+    editKwConsumidos: '',
+    editPrecioEnergiaConsumida: '',
+    editPrecioAseo: '',
+    editLecturas: {}
+  };
 
   private bypassExitConfirm: boolean = false;
 
-  get precioKW(): number {
-    return Number(this.recibo?.precioKw || 0);
-  }
 
   constructor(
     private route: ActivatedRoute,
@@ -100,7 +104,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
           },
           error: (err) => {
             console.error(err);
-            this.error = 'Error al consultar consumos.';
+            this.error = mensajeErrorApi(err, 'No se pudieron consultar los consumos.');
             this.loading = false;
             this.cdr.markForCheck();
           }
@@ -108,7 +112,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
       },
       error: (err) => {
         console.error(err);
-        this.error = 'Error al obtener el recibo.';
+        this.error = mensajeErrorApi(err, 'No se pudo obtener el recibo.');
         this.loading = false;
         this.cdr.markForCheck();
       }
@@ -124,15 +128,15 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
     );
     if (confirmed) {
       this.bypassExitConfirm = true;
-      this.router.navigate(['/calcular-consumo']);
+      this.router.navigate(['/calcular-consumo-energia']);
     }
   }
 
   openEditModal() {
     if (!this.recibo) return;
-    this.editKwConsumidos = String(this.recibo.kwConsumidos || '');
-    this.editPrecioEnergiaConsumida = String(this.recibo.precioEnergiaConsumida || '');
-    this.editPrecioAseo = String(this.recibo.precioAseo || '');
+    this.datosEdicion.editKwConsumidos = String(this.recibo.kwConsumidos || '');
+    this.datosEdicion.editPrecioEnergiaConsumida = String(this.recibo.precioEnergiaConsumida || '');
+    this.datosEdicion.editPrecioAseo = String(this.recibo.precioAseo || '');
 
     const initial: Record<number, string> = {};
     this.consumos.forEach((c) => {
@@ -140,7 +144,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
         initial[c.Apartamento_idApartamento] = String(c.kw || '');
       }
     });
-    this.editLecturas = initial;
+    this.datosEdicion.editLecturas = initial;
     this.showEditModal = true;
   }
 
@@ -158,9 +162,9 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
     if (this.saving) return;
 
     const generalesValidos = [
-      this.editKwConsumidos,
-      this.editPrecioEnergiaConsumida,
-      this.editPrecioAseo
+      this.datosEdicion.editKwConsumidos,
+      this.datosEdicion.editPrecioEnergiaConsumida,
+      this.datosEdicion.editPrecioAseo
     ].every((value) => this.esNumeroPositivo(value));
 
     if (!generalesValidos) {
@@ -178,7 +182,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
     }
 
     const allTenantsHaveReading = tenantConsumos.every((c) =>
-      this.esNumeroPositivo(this.editLecturas[c.Apartamento_idApartamento])
+      this.esNumeroPositivo(this.datosEdicion.editLecturas[c.Apartamento_idApartamento])
     );
 
     if (!allTenantsHaveReading) {
@@ -191,7 +195,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
       .slice()
       .sort((a, b) => a.Apartamento_idApartamento - b.Apartamento_idApartamento)
       .map((c) =>
-        c.idRol === 2 ? Number(this.editLecturas[c.Apartamento_idApartamento]) : 0
+        c.idRol === 2 ? Number(this.datosEdicion.editLecturas[c.Apartamento_idApartamento]) : 0
       );
 
     this.saving = true;
@@ -199,16 +203,17 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
 
     this.apiService
       .editarConsumo(this.recibo!.idRecibo!, {
-        kwConsumidos: Number(this.editKwConsumidos),
-        precioEnergiaConsumida: Number(this.editPrecioEnergiaConsumida),
-        precioAseo: Number(this.editPrecioAseo),
-        lecturas: this.editLecturas,
+        kwConsumidos: Number(this.datosEdicion.editKwConsumidos),
+        precioEnergiaConsumida: Number(this.datosEdicion.editPrecioEnergiaConsumida),
+        precioAseo: Number(this.datosEdicion.editPrecioAseo),
+        lecturas: this.datosEdicion.editLecturas,
         numeroContador
       })
       .subscribe({
         next: async () => {
           this.saving = false;
-          this.showEditModal = false;
+          await this.editModal()?.cerrar('guardado');
+          this.datosEdicion = { editKwConsumidos: '', editPrecioEnergiaConsumida: '', editPrecioAseo: '', editLecturas: {} };
           this.fetchData();
           this.cdr.markForCheck();
           await this.uiFeedback.showToast('Valores actualizados correctamente', 'success');
@@ -217,7 +222,7 @@ export class ResultadosPage implements OnInit, ViewWillEnter, CanComponentDeacti
           this.saving = false;
           this.cdr.markForCheck();
           console.error(err);
-          await this.uiFeedback.showAlert('Error', err.error?.error || 'Error al actualizar el consumo');
+          await this.uiFeedback.showAlert('Error', mensajeErrorApi(err, 'Error al actualizar el consumo'));
         }
       });
   }

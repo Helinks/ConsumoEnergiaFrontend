@@ -36,7 +36,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 30px;
 }
 
@@ -61,7 +61,7 @@
 .card:hover {
   transform: translateY(-10px);
   box-shadow:
-    0 0 20px rgba(255, 77, 103, 0.25),
+    0 0 20px rgb(var(--tarjeta-acento-rgb, 255 77 103) / .25),
     0 15px 40px rgba(0,0,0,0.3);
 }
 
@@ -72,7 +72,7 @@
   left: 0;
   width: 4px;
   height: 100%;
-  background: #ff4d67;
+  background: rgb(var(--tarjeta-acento-rgb, 255 77 103));
 }
 
 .icon {
@@ -144,4 +144,9 @@
   .card {
     padding: 25px;
   }
+}
+
+.card-link.consumo-energia,
+.card-link.consumo-gas {
+  --tarjeta-acento-rgb: var(--consumo-acento-rgb);
 }
