@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Consumo, Recibo, ReciboGas } from '../../services/api.service';
 import { SharedModule } from '../shared.module';
+
+import { CompartirTarjetaService } from '../../services/compartir-tarjeta.service';
 
 @Component({
   selector: 'app-resultado-consumo',
@@ -11,6 +13,8 @@ import { SharedModule } from '../shared.module';
   styles: [':host { display: block; }']
 })
 export class ResultadoConsumoComponent {
+  compartible = input(false);
+  compartir = inject(CompartirTarjetaService);
   gas = input<ReciboGas>();
   energia = input<Recibo>();
   consumos = input<Consumo[]>([]);

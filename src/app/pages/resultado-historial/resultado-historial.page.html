@@ -19,7 +19,7 @@
         }
       </div>
     } @else {
-      <app-resultado-consumo [gas]="reciboGas" [energia]="recibo" [consumos]="consumos"
+      <app-resultado-consumo [compartible]="true" [gas]="reciboGas" [energia]="recibo" [consumos]="consumos"
         [totalesHistorial]="esGas ? undefined : { consumo: totalConsumo, aseo: totalAseo, final: totalFinal }" />
     }
 

@@ -1,7 +1,10 @@
 @if (gas(); as guardado) {
   <div class="consumos-grid">
     @for (consumo of guardado.consumos; track consumo.idApartamento) {
-      <article class="result-card">
+      <article class="result-card" #tarjeta>
+      @if (compartible()) {
+        <button type="button" class="accion-compartir" data-html2canvas-ignore [disabled]="compartir.ocupada()" (click)="compartir.compartir(tarjeta)">{{ compartir.ocupada() ? 'Preparando…' : 'Compartir tarjeta' }}</button>
+      }
         <div class="card-top">
           <div class="icon" aria-hidden="true">🔥</div>
           <div>
@@ -42,7 +45,10 @@
 } @else {
   <!-- GRID DE CONSUMOS -->
   <div class="consumos-grid">
-    <div class="result-card" *ngFor="let c of consumos()">
+    <div class="result-card" *ngFor="let c of consumos()" #tarjeta>
+      @if (compartible()) {
+        <button type="button" class="accion-compartir" data-html2canvas-ignore [disabled]="compartir.ocupada()" (click)="compartir.compartir(tarjeta)">{{ compartir.ocupada() ? 'Preparando…' : 'Compartir tarjeta' }}</button>
+      }
       <div class="card-top">
         <div class="icon">⚡</div>
         <div>

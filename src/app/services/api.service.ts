@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, ReplaySubject, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface Recibo {
@@ -83,6 +83,7 @@ export interface ReciboGas {
   providedIn: 'root'
 })
 export class ApiService {
+  readonly guardado = new ReplaySubject<void>(1);
   private baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
@@ -141,7 +142,7 @@ export class ApiService {
     numeroContador: number[];
     lecturas?: Record<number, number | string>;
   }): Observable<{ message: string; reciboId: number }> {
-    return this.http.post<{ message: string; reciboId: number }>(`${this.baseUrl}/recibos/crear`, data);
+    return this.http.post<{ message: string; reciboId: number }>(`${this.baseUrl}/recibos/crear`, data).pipe(tap(() => this.guardado.next()));
   }
 
   editarConsumo(id: number, data: {
@@ -151,11 +152,11 @@ export class ApiService {
     numeroContador: number[];
     lecturas?: Record<number, number | string>;
   }): Observable<{ message: string; reciboId: number }> {
-    return this.http.put<{ message: string; reciboId: number }>(`${this.baseUrl}/recibos/editar-consumo/${id}`, data);
+    return this.http.put<{ message: string; reciboId: number }>(`${this.baseUrl}/recibos/editar-consumo/${id}`, data).pipe(tap(() => this.guardado.next()));
   }
 
   crearReciboGas(data: { precio: number; apartamentos: { idApartamento: number; cantidadHabitantes: number }[] }): Observable<ReciboGas> {
-    return this.http.post<ReciboGas>(`${this.baseUrl}/recibos-gas/crear`, data);
+    return this.http.post<ReciboGas>(`${this.baseUrl}/recibos-gas/crear`, data).pipe(tap(() => this.guardado.next()));
   }
 
   getRecibosGas(): Observable<Omit<ReciboGas, 'consumos'>[]> {
@@ -167,6 +168,6 @@ export class ApiService {
   }
 
   editarReciboGas(id: number, data: { precio: number; apartamentos: { idApartamento: number; cantidadHabitantes: number }[] }): Observable<ReciboGas> {
-    return this.http.put<ReciboGas>(`${this.baseUrl}/recibos-gas/editar/${id}`, data);
+    return this.http.put<ReciboGas>(`${this.baseUrl}/recibos-gas/editar/${id}`, data).pipe(tap(() => this.guardado.next()));
   }
 }

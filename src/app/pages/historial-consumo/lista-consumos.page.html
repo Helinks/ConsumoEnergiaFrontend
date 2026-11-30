@@ -5,6 +5,10 @@
 } @else {
   <main class="page">
     <section class="hero"><h1>Historial de consumo de {{ esGas ? 'gas' : 'energía' }}</h1></section>
+    @if (historial.nativo) {
+      <button class="view-btn" [disabled]="historial.sincronizando()" (click)="historial.actualizar(true)">Actualizar historial</button>
+      <p role="status">{{ historial.sincronizando() ? 'Actualizando…' : historial.aviso() }}</p>
+    }
     @if (error) {
       <p role="alert">{{ error }}</p>
       <button class="view-btn" (click)="ionViewWillEnter()">Reintentar</button>
@@ -22,7 +26,7 @@
             <strong>{{ recibo.total | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
           </a>
         } @empty {
-          <p class="empty">No hay recibos registrados.</p>
+          <p class="empty">{{ historial.nativo ? 'Todavía no hay recibos descargados.' : 'No hay recibos registrados.' }}</p>
         }
       </section>
     }

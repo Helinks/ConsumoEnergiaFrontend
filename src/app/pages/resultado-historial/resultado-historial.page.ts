@@ -5,12 +5,14 @@ import { ResultadoConsumoComponent } from '../../shared/components/resultado-con
 import { EditarReciboGasComponent } from '../../shared/components/editar-recibo-gas.component';
 import { ModalEditarConsumoComponent } from '../../shared/components/modal-editar-consumo.component';
 import { CamposEditarEnergiaComponent, DatosEdicionEnergia } from '../../shared/components/campos-editar-energia.component';
-import { Component, ChangeDetectorRef, viewChild } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ViewWillEnter, ViewWillLeave } from '@ionic/angular';
-import { catchError, forkJoin, of, Subscription } from 'rxjs';
+import { catchError, forkJoin, of, switchMap, Subscription } from 'rxjs';
 import { ApiService, Consumo, Recibo, ReciboGas } from '../../services/api.service';
 import { UiFeedbackService } from '../../services/ui-feedback.service';
+
+import { HistorialService } from '../../services/historial.service';
 
 @Component({
   host: { '[class.consumo-gas]': 'esGas', '[class.consumo-energia]': '!esGas' },
@@ -20,6 +22,7 @@ import { UiFeedbackService } from '../../services/ui-feedback.service';
   styleUrl: '../resultados/resultados.page.scss'
 })
 export class ResultadoHistorialPage implements ViewWillEnter, ViewWillLeave {
+  historial = inject(HistorialService);
   reciboId?: number;
   recibo?: Recibo;
   reciboGas?: ReciboGas;
@@ -104,6 +107,23 @@ export class ResultadoHistorialPage implements ViewWillEnter, ViewWillLeave {
       return;
     }
 
+    if (this.historial.nativo) {
+      this.carga = this.historial.cambios.pipe(switchMap(() => this.historial.detalle(this.esGas,id))).subscribe({
+        next: fila => {
+          this.loading = false;
+          this.error = fila ? '' : 'Detalle pendiente de descarga.';
+          this.reciboGas = fila?.datos.gas;
+          this.recibo = fila?.datos.energia;
+          this.consumos = fila?.datos.consumos?.message ?? [];
+          this.totales = fila?.datos.consumos?.totales ?? null;
+          this.isLatestRecibo = fila?.ultimo ?? false;
+          this.cdr.markForCheck();
+        },
+        error: error => this.mostrarErrorCarga(error)
+      });
+      void this.historial.actualizar();
+      return;
+    }
     this.loading = true;
     this.cdr.markForCheck();
     if (this.esGas) {
