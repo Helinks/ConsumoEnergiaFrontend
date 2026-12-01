@@ -343,15 +343,35 @@
 }
 
 .accion-compartir {
-  float: right;
+  display: block;
+  margin: 0 0 12px auto;
   color: inherit;
   background: transparent;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
 }
 .accion-compartir::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
+}
+
+.info-row,
+.total-row,
+.button-container {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+@media (max-width: 576px) {
+  .card-top {
+    gap: 12px;
+  }
+
+  .card-top .icon {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+  }
 }

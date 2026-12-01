@@ -4,7 +4,7 @@
 
 El frontend usa npm, Angular 22.2.5, Ionic 9.0.11, Capacitor 8.6.2 y TypeScript 6.0.3. Android es la plataforma nativa configurada. En esta versión web se conserva la consulta HTTP existente.
 
-Desde el backend, preparar una **base de pruebas** con el esquema operativo de energía y gas. Comprobar primero que existen recibo, consumo, recibogas y consumogas y que ambas cabeceras incluyen borrado. El volcado antiguo de Documentación carece de esta columna para gas. Pausar las escrituras durante la instalación inicial del registro de cambios. La migración se aplica una sola vez y requiere tablas InnoDB, funciones de ventana y permisos para crear procedimientos y triggers.
+Desde el backend, preparar una **base de pruebas** con el esquema operativo de energía y gas. Comprobar primero que existen recibo, consumo, recibogas y consumogas y que ambas cabeceras incluyen borrado. El volcado antiguo de Documentación carece de esta columna para gas. Pausar las escrituras durante la instalación inicial del registro de cambios. La migración se aplica una sola vez y requiere tablas InnoDB y permisos para crear tablas y leer, insertar y actualizar filas.
 
 ```sh
 npm ci
@@ -45,7 +45,7 @@ El endpoint protegido GET /api/historial/cambios?cursor=0 devuelve cambios orden
 
 Cada página contiene hasta 50 recibos modificados. El móvil obtiene sus detalles con los endpoints existentes, con un máximo de dos lecturas HTTP de detalle simultáneas. La transacción SQLite incluye altas, modificaciones, bajas y cursor. Una descarga incompleta conserva el último lote confirmado. Las vistas reciben una notificación después de la confirmación. La frescura es de cinco minutos. Entrada a la vista y regreso a primer plano comprueban la frescura. Reconexión, actualización manual y guardado confirmado pueden forzarla. Los fallos se pueden reintentar desde la pantalla.
 
-Las etiquetas históricas proceden de los JOIN existentes. La copia local conserva el nombre descargado hasta que el recibo cambia. El servidor puede devolver nombres actuales al descargar un recibo por primera vez o tras su modificación. Los triggers observan recibos y consumos, no modificaciones aisladas del padrón.
+Las etiquetas históricas proceden de los JOIN existentes. La copia local conserva el nombre descargado hasta que el recibo cambia. El servidor puede devolver nombres actuales al descargar un recibo por primera vez o tras su modificación. Los controladores registran el cambio dentro de la transacción de cada recibo.
 
 ## Verificación manual en una base de pruebas
 
@@ -112,3 +112,7 @@ El estado móvil requiere evidencia de ejecución en Android. La compilación de
 | MariaDB temporal y Express | Carga inicial, modificaciones y baja lógica, rollback, autenticación 401, cursor inválido 400, 66 cambios en dos páginas y consulta sin cambios verificados. |
 | Capacitor y Android | Plugins sincronizados y APK debug compilado con JDK 21. El emulador terminó con señal 11 en dos intentos antes de la prueba de interfaz. La recepción en otra app, el modo avión y la reapertura en Android requieren verificación manual. |
 | Tamaño inicial en compilaciones comparables | 636,90 kB antes y 640,92 kB después. html2canvas se entrega en un fragmento diferido de 201,15 kB. Los tiempos de captura y el uso de memoria en Android quedan pendientes de medición. |
+
+### Primera descarga con un backend anterior
+
+Si la ruta de cambios devuelve HTTP 404 o 503 antes de la primera sincronización, el cliente intenta descargar los listados y detalles con los endpoints existentes. Los lotes confirmados se pueden consultar offline. El cursor permanece en cero y la aplicación indica que el servidor tiene pendiente la sincronización incremental. Al habilitarse el endpoint, el móvil reconcilia los recibos importados con el primer recorrido completo del registro de cambios. La aplicación conserva el manejo de errores de red y de acceso para las respuestas 0, 401 y 403.

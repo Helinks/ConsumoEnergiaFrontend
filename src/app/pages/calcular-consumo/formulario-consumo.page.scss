@@ -317,3 +317,15 @@
   .apartment-card, .input-card { padding: 20px; }
   .section-header h2 { font-size: clamp(2rem, 9vw, 3.25rem); }
 }
+
+@media (max-width: 576px) {
+  .apartment-card .card-top {
+    gap: 12px;
+  }
+
+  .apartment-card .icon {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+  }
+}

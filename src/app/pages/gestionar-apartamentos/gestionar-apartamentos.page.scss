@@ -362,3 +362,19 @@
   .modal-header, .modal-body, .modal-footer { padding: 16px; }
   .modal-footer button { flex: 1 1 120px; }
 }
+
+.card-top {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.card-top > div {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+@media (max-width: 576px) {
+  .card {
+    padding: 20px;
+  }
+}

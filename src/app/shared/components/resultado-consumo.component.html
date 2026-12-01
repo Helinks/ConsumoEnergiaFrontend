@@ -1,30 +1,65 @@
-@if (gas(); as guardado) {
-  <div class="consumos-grid">
-    @for (consumo of guardado.consumos; track consumo.idApartamento) {
-      <article class="result-card" #tarjeta>
+<div class="consumos-grid">
+  @for (item of tarjetas(); track item.id) {
+    <article class="result-card" #tarjeta>
       @if (compartible()) {
-        <button type="button" class="accion-compartir" data-html2canvas-ignore [disabled]="compartir.ocupada()" (click)="compartir.compartir(tarjeta)">{{ compartir.ocupada() ? 'Preparando…' : 'Compartir tarjeta' }}</button>
+        <button type="button" class="accion-compartir" data-html2canvas-ignore
+          [disabled]="compartir.ocupada()" (click)="compartir.compartir(tarjeta)">
+          {{ compartir.ocupada() ? 'Preparando…' : 'Presiona para compartir tarjeta' }}
+        </button>
       }
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">🔥</div>
-          <div>
-            <h2>{{ consumo.apartamento || ('Apartamento ' + consumo.idApartamento) }}</h2>
-            <p *ngIf="consumo.responsable">Responsable: {{ consumo.responsable }}</p>
-          </div>
+
+      <div class="card-top">
+        <div class="icon" aria-hidden="true">{{ gas() ? '🔥' : '⚡' }}</div>
+        <div>
+          <h3>{{ item.apartamento }}</h3>
+          @if (item.responsable || item.electricidad) {
+            <p>Responsable: {{ item.responsable }}</p>
+          }
+        </div>
+      </div>
+
+      @if (item.electricidad; as c) {
+        @if (c.idRol === 1) {
+          <div class="owner-badge">Dueño</div>
+        }
+        @if (c.idRol === 2) {
+          <div class="highlight">Lectura actual: {{ c.kw | formatNumber }} KW</div>
+        } @else {
+          <div class="normal-text">KW asignados: {{ c.kw | formatNumber }}</div>
+        }
+
+        <div class="info-row">
+          <span>KW consumidos</span>
+          <strong>{{ (c.kwConsumidos ?? (precioKW > 0 ? c.precioConsumo / precioKW : 0)) | formatNumber }}</strong>
         </div>
         <div class="info-row">
+          <span>Precio consumo</span>
+          <strong>${{ c.precioConsumo | formatNumber }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Precio aseo</span>
+          <strong>${{ c.precioAseo | formatNumber }}</strong>
+        </div>
+      } @else {
+        <div class="info-row">
           <span>Habitantes</span>
-          <strong>{{ consumo.cantidadHabitantes }}</strong>
+          <strong>{{ item.habitantes }}</strong>
         </div>
-        <div class="total-row">
-          <span>Total</span>
-          <h3>{{ consumo.precioConsumo | currency:'COP':'symbol-narrow':'1.0-0' }}</h3>
-        </div>
-      </article>
-    } @empty {
+      }
+
+      <div class="total-row">
+        <span>Total</span>
+        <h3>{{ gas() ? (item.total | currency:'COP':'symbol-narrow':'1.0-0') : ('$' + (item.total | formatNumber)) }}</h3>
+      </div>
+    </article>
+  } @empty {
+    @if (gas()) {
       <p>No hay consumos para este recibo.</p>
     }
-  </div>
+  }
+</div>
+
+@if (gas(); as guardado) {
   <section class="summary-section">
     <h2>Resumen general</h2>
     <div class="summary-grid">
@@ -43,56 +78,6 @@
     </div>
   </section>
 } @else {
-  <!-- GRID DE CONSUMOS -->
-  <div class="consumos-grid">
-    <div class="result-card" *ngFor="let c of consumos()" #tarjeta>
-      @if (compartible()) {
-        <button type="button" class="accion-compartir" data-html2canvas-ignore [disabled]="compartir.ocupada()" (click)="compartir.compartir(tarjeta)">{{ compartir.ocupada() ? 'Preparando…' : 'Compartir tarjeta' }}</button>
-      }
-      <div class="card-top">
-        <div class="icon">⚡</div>
-        <div>
-          <h2>{{ c.apartamento_descripcion }}</h2>
-          <p>Responsable: {{ c.responsable_nombre }}</p>
-        </div>
-      </div>
-
-      <div class="owner-badge" *ngIf="c.idRol === 1">
-        Dueño
-      </div>
-
-      <div class="highlight" *ngIf="c.idRol === 2">
-        Lectura actual: {{ c.kw | formatNumber }} KW
-      </div>
-
-      <div class="normal-text" *ngIf="c.idRol !== 2">
-        KW asignados: {{ c.kw | formatNumber }}
-      </div>
-
-      <div class="info-row">
-        <span>KW consumidos</span>
-        <strong>
-          {{ c.kwConsumidos !== undefined ? (c.kwConsumidos | formatNumber) : (precioKW > 0 ? (c.precioConsumo / precioKW | formatNumber) : '0') }}
-        </strong>
-      </div>
-
-      <div class="info-row">
-        <span>Precio consumo</span>
-        <strong>${{ c.precioConsumo | formatNumber }}</strong>
-      </div>
-
-      <div class="info-row">
-        <span>Precio aseo</span>
-        <strong>${{ c.precioAseo | formatNumber }}</strong>
-      </div>
-
-      <div class="total-row">
-        <span>Total</span>
-        <h3>${{ c.precioConsumoFinal | formatNumber }}</h3>
-      </div>
-    </div>
-  </div>
-
   <!-- RESUMEN GENERAL -->
   @if (totalesHistorial(); as totales) {
     <section class="summary-section">

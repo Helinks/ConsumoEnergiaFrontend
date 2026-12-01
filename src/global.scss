@@ -51,6 +51,7 @@ body {
   background-color: #171b34;
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -74,6 +75,12 @@ body {
   min-height: 0 !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
+}
+
+button {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 *::-webkit-scrollbar {

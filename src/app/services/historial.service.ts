@@ -1,11 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Network } from '@capacitor/network';
 import { BehaviorSubject, Observable, firstValueFrom, forkJoin, timeout } from 'rxjs';
 import type { SQLiteDBConnection, capSQLiteSet } from '@capacitor-community/sqlite';
 import { ApiService, Recibo, ReciboGas, ConsumosResponse } from './api.service';
+import { mensajeErrorApi } from './mensaje-error-api';
 import { environment } from '../../environments/environment';
 
 export interface Fila {
@@ -67,6 +68,7 @@ export class HistorialService {
       : await sqlite.createConnection(nombre, false, 'no-encryption', 1, false);
     if (!(await db.isDBOpen()).result) await db.open();
     await db.execute(`CREATE TABLE IF NOT EXISTS historial(tipo TEXT, id INTEGER, fechaCreacion TEXT, total, detalle TEXT NOT NULL, PRIMARY KEY(tipo,id));
+      CREATE TABLE IF NOT EXISTS pendientes_confirmacion(tipo TEXT, id INTEGER, PRIMARY KEY(tipo,id));
       CREATE TABLE IF NOT EXISTS sincronizacion(id INTEGER PRIMARY KEY, cursor TEXT NOT NULL, fecha INTEGER NOT NULL);
       INSERT OR IGNORE INTO sincronizacion VALUES(1,'0',0);`);
     return db;
@@ -116,8 +118,15 @@ export class HistorialService {
       return this.activa;
     }
     this.activa = this.sincronizar(forzar)
-      .catch(() => {
-        this.aviso.set('No se pudo actualizar. Los recibos descargados siguen disponibles.');
+      .catch((error: unknown) => {
+        this.aviso.set(
+          mensajeErrorApi(
+            error,
+            error instanceof Error && error.name === 'TimeoutError'
+              ? 'El servidor tardó demasiado en responder. Vuelve a intentar.'
+              : 'No se pudo completar la descarga o guardarla en el teléfono.'
+          )
+        );
       })
       .finally(() => {
         this.activa = undefined;
@@ -134,6 +143,62 @@ export class HistorialService {
     return firstValueFrom(peticion.pipe(timeout(20000)));
   }
 
+  private async descargarDetalle(c: Pick<Cambio, 'tipo' | 'recibo'>): Promise<capSQLiteSet> {
+    const datos: Detalle = {};
+    let fila: Fila;
+    if (c.tipo === 'gas') {
+      const gas = await this.leer(this.api.getReciboGas(c.recibo));
+      if (gas.idReciboGas !== c.recibo || !Array.isArray(gas.consumos)) throw new Error('Detalle inválido');
+      datos.gas = gas;
+      fila = { id: c.recibo, fechaCreacion: gas.fechaCreacion, total: gas.precio };
+    } else {
+      const { recibo, consumos } = await this.leer(
+        forkJoin({
+          recibo: this.api.getReciboPorId(c.recibo),
+          consumos: this.api.getConsumosDeRecibo(c.recibo),
+        })
+      );
+      if (recibo.message.idRecibo !== c.recibo || !Array.isArray(consumos.message))
+        throw new Error('Detalle inválido');
+      datos.energia = recibo.message;
+      datos.consumos = consumos;
+      fila = {
+        id: c.recibo,
+        fechaCreacion: recibo.message.fechaCreacion,
+        total: recibo.message.precioTotal,
+      };
+    }
+    return {
+      statement: 'INSERT OR REPLACE INTO historial VALUES(?,?,?,?,?)',
+      values: [c.tipo, fila.id, fila.fechaCreacion ?? null, fila.total, JSON.stringify(datos)],
+    };
+  }
+
+  private async descargaInicialCompatible(db: SQLiteDBConnection) {
+    const [gas, energia] = await Promise.all([
+      this.leer(this.api.getRecibosGas()),
+      this.leer(this.api.getRecibos()),
+    ]);
+    const recibos = [
+      ...gas.map((r) => ({ tipo: 'gas' as const, recibo: r.idReciboGas })),
+      ...energia.message.map((r) => ({ tipo: 'energia' as const, recibo: r.idRecibo! })),
+    ];
+    for (let i = 0; i < recibos.length; i += 50) {
+      const lote: capSQLiteSet[] = [];
+      for (const r of recibos.slice(i, i + 50)) {
+        lote.push(await this.descargarDetalle(r));
+        lote.push({
+          statement: 'INSERT OR IGNORE INTO pendientes_confirmacion VALUES(?,?)',
+          values: [r.tipo, r.recibo],
+        });
+      }
+      await db.executeSet(lote, true);
+      this.cambios.next(this.cambios.value + 1);
+    }
+    // El cursor sigue en cero hasta que el servidor entregue su primera revisión real.
+    await db.run('UPDATE sincronizacion SET fecha=? WHERE id=1', [Date.now()]);
+  }
+
   private async sincronizar(forzar: boolean) {
     if (!(await Network.getStatus()).connected) {
       this.aviso.set('Sin conexión. Se muestran los datos descargados.');
@@ -145,11 +210,17 @@ export class HistorialService {
     this.sincronizando.set(true);
     let cursor: string = meta.cursor;
     for (;;) {
-      const pagina = await this.leer(
-        this.http.get<{ cambios: Cambio[]; mas: boolean }>(environment.apiUrl + '/historial/cambios', {
-          params: { cursor },
-        })
-      );
+      let pagina: { cambios: Cambio[]; mas: boolean };
+      try {
+        pagina = await this.leer(
+          this.http.get<typeof pagina>(environment.apiUrl + '/historial/cambios', { params: { cursor } })
+        );
+      } catch (error) {
+        if (!(error instanceof HttpErrorResponse) || ![404, 503].includes(error.status)) throw error;
+        if (cursor === '0' && !meta.fecha) await this.descargaInicialCompatible(db);
+        this.aviso.set('La sincronización incremental está pendiente en el servidor.');
+        return;
+      }
       if (
         !Array.isArray(pagina.cambios) ||
         typeof pagina.mas !== 'boolean' ||
@@ -168,39 +239,23 @@ export class HistorialService {
         )
           throw new Error('Cambio inválido');
         cursor = c.cursor;
+        lote.push({
+          statement: 'DELETE FROM pendientes_confirmacion WHERE tipo=? AND id=?',
+          values: [c.tipo, c.recibo],
+        });
         if (c.eliminado) {
           lote.push({ statement: 'DELETE FROM historial WHERE tipo=? AND id=?', values: [c.tipo, c.recibo] });
           continue;
         }
-        const datos: Detalle = {};
-        let fila: Fila;
-        if (c.tipo === 'gas') {
-          const gas = await this.leer(this.api.getReciboGas(c.recibo));
-          if (gas.idReciboGas !== c.recibo || !Array.isArray(gas.consumos))
-            throw new Error('Detalle inválido');
-          datos.gas = gas;
-          fila = { id: c.recibo, fechaCreacion: gas.fechaCreacion, total: gas.precio };
-        } else {
-          const { recibo, consumos } = await this.leer(
-            forkJoin({
-              recibo: this.api.getReciboPorId(c.recibo),
-              consumos: this.api.getConsumosDeRecibo(c.recibo),
-            })
-          );
-          if (recibo.message.idRecibo !== c.recibo || !Array.isArray(consumos.message))
-            throw new Error('Detalle inválido');
-          datos.energia = recibo.message;
-          datos.consumos = consumos;
-          fila = {
-            id: c.recibo,
-            fechaCreacion: recibo.message.fechaCreacion,
-            total: recibo.message.precioTotal,
-          };
-        }
+        lote.push(await this.descargarDetalle(c));
+      }
+      if (!pagina.mas) {
         lote.push({
-          statement: 'INSERT OR REPLACE INTO historial VALUES(?,?,?,?,?)',
-          values: [c.tipo, fila.id, fila.fechaCreacion ?? null, fila.total, JSON.stringify(datos)],
+          statement:
+            'DELETE FROM historial WHERE EXISTS (SELECT 1 FROM pendientes_confirmacion p WHERE p.tipo=historial.tipo AND p.id=historial.id)',
+          values: [],
         });
+        lote.push({ statement: 'DELETE FROM pendientes_confirmacion', values: [] });
       }
       lote.push({
         statement: 'UPDATE sincronizacion SET cursor=?,fecha=? WHERE id=1',
